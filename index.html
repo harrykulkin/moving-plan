@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이사 및 행정 처리 간트차트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .gantt-grid {
+            display: grid;
+            grid-template-columns: 140px repeat(8, minmax(110px, 1fr)) 40px minmax(110px, 1fr);
+            gap: 1px;
+            background-color: #e5e7eb;
+            border: 1px solid #d1d5db;
+        }
+        .gantt-header { background-color: #f9fafb; font-weight: 600; text-align: center; padding: 10px 4px; font-size: 0.875rem; }
+        .gantt-cell { background-color: #ffffff; padding: 12px 8px; position: relative; min-height: 180px; }
+        .gantt-category { background-color: #f9fafb; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; border-right: 1px solid #e5e7eb; font-size: 0.9rem; }
+        
+        .task-bar {
+            border-radius: 4px;
+            padding: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            line-height: 1.35;
+            color: #fff;
+            word-break: keep-all;
+            height: fit-content;
+            z-index: 10;
+        }
+
+        /* Color themes for categories */
+        .bg-finance { background-color: #3b82f6; } /* Blue */
+        .bg-admin { background-color: #10b981; } /* Green */
+        .bg-move { background-color: #8b5cf6; } /* Purple */
+        .bg-wrapup { background-color: #f59e0b; } /* Orange */
+        .bg-furniture { background-color: #ec4899; } /* Pink */
+        .bg-appliance { background-color: #06b6d4; } /* Cyan */
+
+        /* Column spans */
+        .col-2 { grid-column: 2; }
+        .col-4 { grid-column: 4; }
+        .col-6 { grid-column: 6; }
+        .col-7 { grid-column: 7; }
+        .col-9 { grid-column: 9; }
+        .col-11 { grid-column: 11; }
+        .span-2 { grid-column: 7 / span 2; }
+        .span-3 { grid-column: 7 / span 3; }
+
+        @media print {
+            body { background-color: white; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            .print-container { box-shadow: none !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            @page { size: A4 landscape; margin: 10mm; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+<div class="max-w-6xl mx-auto bg-white p-8 rounded-lg shadow-lg print-container">
+    
+    <!-- Header Area -->
+    <div class="flex justify-between items-center mb-6 border-b pb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">이사 및 행정 처리 타임라인 (6/27 ~ 7/10)</h1>
+            <p class="text-sm text-gray-500 mt-1">완벽하고 안전한 이사를 위한 일정표 & 체크리스트</p>
+        </div>
+        <button onclick="window.print()" class="no-print bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            인쇄하기
+        </button>
+    </div>
+
+    <!-- Gantt Chart -->
+    <div class="mb-8 overflow-x-auto pb-4">
+        <div class="gantt-grid text-gray-700 min-w-[1000px]">
+            <!-- Headers -->
+            <div class="gantt-header bg-gray-200">카테고리</div>
+            <div class="gantt-header">6/27<br><span class="text-xs text-blue-600">토</span></div>
+            <div class="gantt-header">6/28<br><span class="text-xs text-red-600">일</span></div>
+            <div class="gantt-header">6/29<br><span class="text-xs">월</span></div>
+            <div class="gantt-header">6/30<br><span class="text-xs">화</span></div>
+            <div class="gantt-header">7/1<br><span class="text-xs">수</span></div>
+            <div class="gantt-header">7/2<br><span class="text-xs">목</span></div>
+            <div class="gantt-header">7/3<br><span class="text-xs">금</span></div>
+            <div class="gantt-header bg-yellow-50">7/4<br><span class="text-xs text-blue-600 font-bold">토 (이사당일)</span></div>
+            <div class="gantt-header flex items-center justify-center text-gray-400 text-xs">...</div>
+            <div class="gantt-header bg-red-50">7/10<br><span class="text-xs text-red-600 font-bold">금 (계약만료)</span></div>
+
+            <!-- Row 1: 자금/계약 -->
+            <div class="gantt-category">자금 및 계약</div>
+            <div class="gantt-cell" style="grid-column: 2 / span 10;">
+                <div class="task-bar bg-finance col-2" style="width: calc(10% - 12px);">
+                    아버님 현금 수령<br>계약서 날인<br>확정일자 신청
+                </div>
+                <div class="task-bar bg-finance col-4 absolute top-3" style="left: calc(20% + 2px); width: calc(10% - 12px);">
+                    잔금, 수수료 이체<br>새집 첫 월세 이체
+                </div>
+                <div class="task-bar bg-finance col-11 absolute top-3" style="left: calc(90% + 4px); width: calc(10% - 12px);">
+                    수선비 (장충금)<br>청구 및 수령
+                </div>
+            </div>
+
+            <!-- Row 2: 행정/관리 -->
+            <div class="gantt-category">행정 및 관리소</div>
+            <div class="gantt-cell" style="grid-column: 2 / span 10;">
+                <div class="task-bar bg-admin col-4 absolute top-3" style="left: calc(20% + 2px); width: calc(10% - 12px);">
+                    전입신고 (정부24)<br>계량기 검침 요청<br>관리비 기산일 세팅
+                </div>
+                <div class="task-bar bg-admin col-6 absolute top-3" style="left: calc(40% + 2px); width: calc(10% - 12px);">
+                    코나 차량 등록<br>청소업체 주차 등록<br>(유선 처리)
+                </div>
+            </div>
+
+            <!-- Row 3: 이사/세팅 -->
+            <div class="gantt-category">새집 이사 및 세팅</div>
+            <div class="gantt-cell" style="grid-column: 2 / span 10;">
+                <div class="task-bar bg-move col-4" style="width: calc(10% - 12px);">
+                    도어락/공동현관<br>비밀번호 수령
+                </div>
+                <div class="task-bar bg-move absolute top-3" style="left: calc(40% + 2px); width: calc(10% - 12px);">
+                    입주 청소
+                </div>
+                <div class="task-bar bg-move absolute top-3" style="left: calc(50% + 2px); width: calc(20% - 12px);">
+                    퇴근 후 잔짐/옷가지 차로 부분 이동
+                </div>
+                <div class="task-bar bg-move absolute top-20 opacity-80" style="left: calc(50% + 2px); width: calc(30% - 12px); border: 1px dashed white;">
+                    쿠팡 라지킹 매트리스 도착 대기 (7/2 ~ 7/4)
+                </div>
+                <div class="task-bar bg-move absolute top-3 bg-opacity-100" style="left: calc(70% + 2px); width: calc(10% - 12px); background-color: #6d28d9; border: 2px solid #ddd;">
+                    마지막 짐 최종 이동<br>매트리스 복층 세팅
+                </div>
+            </div>
+
+            <!-- Row 4: 기존 집 마무리 -->
+            <div class="gantt-category">기존 집 마무리</div>
+            <div class="gantt-cell" style="grid-column: 2 / span 10;">
+                <div class="task-bar bg-wrapup absolute top-3" style="left: calc(70% + 2px); width: calc(10% - 12px);">
+                    [1순위] 대형폐기물 인계<br>
+                    [2순위] 리모컨 반납/보증금<br>
+                    [최종] 보일러/차단기 OFF
+                </div>
+                <div class="task-bar bg-wrapup absolute top-3" style="left: calc(90% + 4px); width: calc(10% - 12px);">
+                    전기/가스/관리비<br>최종 완납 정산
+                </div>
+            </div>
+
+            <!-- Row 5: 가구 세팅 -->
+            <div class="gantt-category">가구 세팅</div>
+            <div class="gantt-cell" style="grid-column: 2 / span 10;">
+                <div class="task-bar bg-furniture absolute top-3" style="left: calc(40% + 2px); width: calc(10% - 12px);">
+                    바 테이블,<br>바 체어 주문
+                </div>
+                <div class="task-bar bg-furniture absolute top-3" style="left: calc(60% + 2px); width: calc(10% - 12px);">
+                    쇼파 배송일 협의<br>(이후 해피콜)
+                </div>
+            </div>
+
+            <!-- Row 6: 가전 세팅 -->
+            <div class="gantt-category">가전 세팅</div>
+            <div class="gantt-cell" style="grid-column: 2 / span 10;">
+                <div class="task-bar bg-appliance absolute top-3" style="left: calc(20% + 2px); width: calc(10% - 12px);">
+                    인터넷/TV<br>이전 신청 (최대한 빨리)
+                </div>
+                <div class="task-bar bg-appliance absolute top-3" style="left: calc(40% + 2px); width: calc(10% - 12px);">
+                    TV 스탠드 주문
+                </div>
+                <div class="task-bar bg-appliance absolute top-3" style="left: calc(70% + 2px); width: calc(10% - 12px);">
+                    TV 배송 예정일
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checklist Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm">
+        <!-- List 1 -->
+        <div class="border rounded-lg p-4 bg-gray-50">
+            <h3 class="font-bold text-lg mb-3 flex items-center text-blue-700">
+                <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"></path></svg>
+                D-DAY (7/4 토) 필수 점검 리스트
+            </h3>
+            <ul class="space-y-2">
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span><b>오전 최우선:</b> 대형폐기물(기존 매트리스/화장대) 수거업체 인계</span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span><b>오전 최우선:</b> 기존 집 관리소 방문하여 주차 리모컨 반납</span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span>리모컨 보증금 <b>10만 원 현금 수령</b> 확인</span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span>마지막 잔짐 코나 차량에 싣기</span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span>기존 집 <b>보일러 전원 끄기</b></span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4 text-red-500"><span>기존 집 <b>두꺼비집(메인 차단기) OFF</b> 및 최종 문단속</span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span>새집 도착 후 쿠팡 롤포장 매트리스 복층으로 조심스럽게 운반</span></li>
+                <li class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span>매트리스 비닐 뜯고 최종 세팅 (환기용으로 살짝 세워두기)</span></li>
+            </ul>
+        </div>
+
+        <!-- List 2 -->
+        <div class="border rounded-lg p-4 bg-gray-50">
+            <h3 class="font-bold text-lg mb-3 flex items-center text-red-700">
+                <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
+                전화 한 통으로 끝내는 핵심 행정 (6/29 & 7/1)
+            </h3>
+            <ul class="space-y-3">
+                <li>
+                    <p class="font-bold text-gray-800">[6/29 월요일] 새집 부동산 및 관리소 연락</p>
+                    <div class="flex items-start mt-1"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span class="text-xs">부동산에 전세입자 요금 완납 정산 확인 요청</span></div>
+                    <div class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span class="text-xs">부동산에 잔금, 수수료 입금 / 임대인에게 첫 월세 입금</span></div>
+                    <div class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span class="text-xs">새집 관리소에 전화: "오늘 잔금치른 세대입니다. 계량기 검침 수치 확인 부탁드리며 제 관리비는 오늘부터 기산해 주세요."</span></div>
+                    <div class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4 text-blue-600"><span class="text-xs font-semibold">인터넷/TV 이전 설치 신청 (최대한 빨리)</span></div>
+                </li>
+                <hr class="my-1 border-gray-200">
+                <li>
+                    <p class="font-bold text-gray-800">[7/1 수요일] 주차 등록 연락</p>
+                    <div class="flex items-start mt-1"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span class="text-xs">새집 관리소에 전화: "청소업체 차량 0000 방문 주차 열어주세요."</span></div>
+                    <div class="flex items-start"><input type="checkbox" class="mt-1 mr-2 w-4 h-4"><span class="text-xs">새집 관리소에 전화: "코나 0000 입주민 정기 주차 등록해 주세요."</span></div>
+                </li>
+            </ul>
+        </div>
+        <!-- List 3 (New: 7/10 정산 가이드) -->
+        <div class="border rounded-lg p-4 bg-yellow-50 border-yellow-200">
+            <h3 class="font-bold text-lg mb-3 flex items-center text-yellow-800">
+                <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
+                7/10 (금) 퇴거 정산 가이드
+            </h3>
+            <div class="space-y-3">
+                <div class="bg-white p-3 rounded border border-yellow-100 shadow-sm">
+                    <p class="font-bold text-gray-800 text-xs mb-1">💧 가스 및 수도 (당일 직접 납부)</p>
+                    <p class="text-xs text-gray-600 leading-snug">소장님이 찍어준 계량기 사진 확인 ➔ 관할 관공서(도시가스/수도사업소)에 <b>직접 전화하여 완납</b> (임대인 강력 요청)</p>
+                </div>
+                <div class="bg-white p-3 rounded border border-yellow-100 shadow-sm">
+                    <p class="font-bold text-gray-800 text-xs mb-1">⚡ 전기 (추후 임대인과 정산)</p>
+                    <p class="text-xs text-gray-600 leading-snug">관리비 포함 항목이라 당일 정산 불가 ➔ 다음 세입자 고지서 발부 시(15일 등) <b>임대인이 사용분 계산하여 연락 주면 이체</b></p>
+                </div>
+                <div class="bg-white p-3 rounded border border-yellow-100 shadow-sm">
+                    <p class="font-bold text-gray-800 text-xs mb-1">🏢 공용 관리비 (당일 정산)</p>
+                    <p class="text-xs text-gray-600 leading-snug">관리사무소에 공식 퇴거 고지 ➔ <b>7/10일까지 발생한 기본 공용 관리비</b> 정산 및 납부</p>
+                </div>
+                
+                <!-- 추가된 장기수선충당금 항목 -->
+                <div class="bg-white p-3 rounded border border-yellow-100 shadow-sm">
+                    <p class="font-bold text-gray-800 text-xs mb-1">💰 장기수선충당금 청구 (임대인에게)</p>
+                    <p class="text-xs text-gray-600 leading-snug mb-2">관리소에서 <b>'장기수선충당금 납부 내역서'</b> 발급 후 사진 촬영하여 집주인에게 문자 발송</p>
+                    <div class="bg-yellow-50 p-2 rounded text-[11px] text-gray-700 border border-yellow-200">
+                        <span class="font-bold text-yellow-800">[문자 발송 예시 템플릿 복사/붙여넣기]</span><br>
+                        "사장님, 관리소 정산 모두 마쳤습니다. 발급받은 '장기수선충당금 납부 내역서' 사진 첨부해 드립니다. 확인해 보시고 총금액 ○○원을 제 계좌(은행/계좌번호/이름)로 입금 부탁드립니다."
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
